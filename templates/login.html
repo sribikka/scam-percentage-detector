@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Login — Scam Detector{% endblock %}
+
+{% block content %}
+<div class="container-sm mt-4">
+  <div class="card">
+    <div class="card-title">SECURE LOGIN</div>
+
+    <form method="POST" action="{{ url_for('web.login') }}" novalidate>
+      <input type="hidden" name="csrf_token" value="{{ csrf }}"/>
+
+      <div class="form-group">
+        <label for="username">USERNAME</label>
+        <input type="text" id="username" name="username"
+               placeholder="your username" required autofocus
+               autocomplete="username"/>
+      </div>
+
+      <div class="form-group">
+        <label for="password">PASSWORD</label>
+        <input type="password" id="password" name="password"
+               placeholder="your password" required
+               autocomplete="current-password"/>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-full mt-2">LOGIN</button>
+    </form>
+
+    <p class="text-center mt-2" style="font-size:.82rem; color:var(--text-dim);">
+      No account?
+      <a href="{{ url_for('web.register') }}">Register here</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Feedback & Help — Scam Detector{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+  {# ── Feedback form ── #}
+  <div class="card mb-3">
+    <div class="card-title">SUBMIT FEEDBACK</div>
+
+    <form method="POST" action="{{ url_for('web.feedback') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf }}"/>
+
+      {% if recent_id %}
+      <div class="form-group">
+        <label for="analysis_id">RELATED ANALYSIS (optional)</label>
+        <input type="number" id="analysis_id" name="analysis_id"
+               value="{{ request.args.get('analysis_id', recent_id) }}"
+               placeholder="Analysis ID"/>
+        <div class="form-hint">Leave blank for general feedback.</div>
+      </div>
+      {% endif %}
+
+      <div class="form-group">
+        <label>RATING</label>
+        <div class="flex flex-gap wrap mt-1" id="ratingGroup">
+          {% for n in range(1, 6) %}
+          <label style="cursor:pointer; display:flex; align-items:center; gap:.3rem;">
+            <input type="radio" name="rating" value="{{ n }}" style="width:auto;"/>
+            {{ '★' * n }}{{ '☆' * (5-n) }}
+          </label>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="feedback_type">FEEDBACK TYPE</label>
+        <select id="feedback_type" name="feedback_type">
+          <option value="">— Select type —</option>
+          <option value="false_positive">False Positive (flagged a safe message)</option>
+          <option value="false_negative">False Negative (missed a scam)</option>
+          <option value="suggestion">Feature Suggestion</option>
+          <option value="bug">Bug Report</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label for="comment">COMMENT</label>
+        <textarea id="comment" name="comment" rows="4"
+                  placeholder="Describe the issue or suggestion…"
+                  maxlength="2000"></textarea>
+      </div>
+
+      <button type="submit" class="btn btn-primary">Submit Feedback</button>
+    </form>
+  </div>
+
+  {# ── Contact form ── #}
+  <div class="card mb-3">
+    <div class="card-title">CONTACT / HELP REQUEST</div>
+    <form method="POST" action="{{ url_for('web.feedback') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf }}"/>
+      <input type="hidden" name="feedback_type" value="contact"/>
+
+      <div class="form-group">
+        <label for="contact_email">YOUR EMAIL (optional)</label>
+        <input type="email" id="contact_email" name="contact_email"
+               placeholder="you@example.com"/>
+      </div>
+
+      <div class="form-group">
+        <label for="contact_message">MESSAGE</label>
+        <textarea id="contact_message" name="contact_message" rows="4"
+                  placeholder="Describe your question or issue…"
+                  maxlength="2000" required></textarea>
+      </div>
+
+      <button type="submit" class="btn btn-primary">Send Message</button>
+    </form>
+  </div>
+
+  {# ── FAQ ── #}
+  <div class="card mb-3">
+    <div class="card-title">FREQUENTLY ASKED QUESTIONS</div>
+    <div class="mt-2">
+      {% for item in faq %}
+      <details>
+        <summary>{{ item.q }}</summary>
+        <p>{{ item.a }}</p>
+      </details>
+      {% endfor %}
+    </div>
+  </div>
+
+  {# ── About ── #}
+  <div class="card mb-3">
+    <div class="card-title">ABOUT THIS TOOL</div>
+    <p style="font-size:.85rem; color:var(--text-dim); line-height:1.7;">
+      Scam Detector is a free, locally-run educational tool built with Python and Flask.
+      It uses rule-based heuristics and URL analysis to estimate the scam likelihood of
+      any SMS, email, or chat message. All data stays on your machine — nothing is sent to
+      external servers. The tool is intended to help you make a first-pass judgement;
+      always verify suspicious messages through official channels.
+    </p>
+    <p style="font-size:.82rem; color:var(--text-dim); margin-top:.8rem;">
+      Version 2.0 &nbsp;|&nbsp; Python + Flask &nbsp;|&nbsp; SQLite &nbsp;|&nbsp;
+      No external dependencies beyond Flask and Werkzeug.
+    </p>
+  </div>
+
+</div>
+{% endblock %}

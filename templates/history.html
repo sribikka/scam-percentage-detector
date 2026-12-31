@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}History — Scam Detector{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+  {# ── Filters ── #}
+  <div class="card mb-3">
+    <div class="card-title">FILTER &amp; SEARCH</div>
+    <form method="GET" action="{{ url_for('web.history') }}"
+          class="flex wrap flex-gap align-center mt-1">
+      <input type="text" name="q" value="{{ search_q | e }}"
+             placeholder="Search preview…" style="max-width:280px;"/>
+      <select name="level" style="max-width:160px;">
+        <option value="">All levels</option>
+        {% for lvl in levels %}
+          <option value="{{ lvl }}" {% if level_filter == lvl %}selected{% endif %}>{{ lvl }}</option>
+        {% endfor %}
+      </select>
+      <button type="submit" class="btn btn-sm">Filter</button>
+      <a href="{{ url_for('web.history') }}" class="btn btn-sm">Clear</a>
+      <a href="{{ url_for('web.history', q=search_q, level=level_filter, export='csv') }}"
+         class="btn btn-sm">⬇ CSV</a>
+    </form>
+  </div>
+
+  {# ── Table ── #}
+  <div class="card">
+    <div class="card-title">
+      ANALYSIS HISTORY
+      <span style="color:var(--text-dim); font-weight:normal;">({{ rows|length }} records)</span>
+    </div>
+
+    {% if rows %}
+    <div class="table-wrap mt-1">
+      <table>
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>DATE (UTC)</th>
+            {% if is_admin() %}<th>USER</th>{% endif %}
+            <th>TYPE</th>
+            <th>PREVIEW</th>
+            <th>SCORE</th>
+            <th>LEVEL</th>
+            <th>ACTIONS</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for r in rows %}
+          <tr>
+            <td>{{ r.id }}</td>
+            <td style="white-space:nowrap;">{{ r.created_at[:16]|replace('T',' ') }}</td>
+            {% if is_admin() %}<td>{{ r.username }}</td>{% endif %}
+            <td>{{ r.msg_type or 'SMS' }}</td>
+            <td style="max-width:260px;">{{ r.preview }}</td>
+            <td>{{ r.score }}</td>
+            <td><span class="badge badge-{{ r.level }}">{{ r.level }}</span></td>
+            <td>
+              <div class="tbl-actions">
+                <a href="{{ url_for('web.result', analysis_id=r.id) }}"
+                   class="btn btn-sm">View</a>
+                <form method="POST"
+                      action="{{ url_for('web.history_delete', analysis_id=r.id) }}"
+                      onsubmit="confirmDelete(this); return false;">
+                  <input type="hidden" name="csrf_token" value="{{ csrf }}"/>
+                  <button type="submit" class="btn btn-sm btn-danger">Del</button>
+                </form>
+              </div>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      <p class="text-dim mt-1" style="font-size:.85rem;">No records match your filters.</p>
+    {% endif %}
+  </div>
+
+</div>
+{% endblock %}

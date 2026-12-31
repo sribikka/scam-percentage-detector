@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}Scam Awareness — Scam Detector{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+  <div class="card mb-3">
+    <div class="card-title">SCAM AWARENESS</div>
+    <p class="text-dim" style="font-size:.85rem; line-height:1.6;">
+      Learn to identify the most common scams targeting people in India.
+      Each card shows a real-world example, warning signs, and prevention tips.
+    </p>
+  </div>
+
+  {# ── Scam cards ── #}
+  <div class="awareness-grid mb-4">
+    {% for card in cards %}
+    <div class="awareness-card">
+      <div class="icon">{{ card.icon }}</div>
+      <h3>{{ card.title }}</h3>
+      <div class="example-msg">{{ card.example }}</div>
+
+      <h4>⚠ WARNING SIGNS</h4>
+      <ul>
+        {% for s in card.signs %}<li>{{ s }}</li>{% endfor %}
+      </ul>
+
+      <h4>✓ PREVENTION TIPS</h4>
+      <ul>
+        {% for t in card.tips %}<li>{{ t }}</li>{% endfor %}
+      </ul>
+    </div>
+    {% endfor %}
+  </div>
+
+  {# ── Quiz ── #}
+  <div class="card mb-3">
+    <div class="card-title">SPOT THE SCAM — QUICK QUIZ</div>
+    <p class="text-dim mb-2" style="font-size:.82rem;">
+      Read each message and decide: Genuine or Scam?
+    </p>
+
+    {% for item in quiz %}
+    <div class="quiz-card">
+      <div class="q-text">"{{ item.q }}"</div>
+      <div class="quiz-options">
+        {% for idx, opt in item.options | enumerate %}
+          <button class="quiz-opt"
+                  onclick="quizAnswer(this, {{ 'true' if idx == item.answer else 'false' }}, {{ item.explanation | tojson }})">
+            {{ opt }}
+          </button>
+        {% endfor %}
+      </div>
+      <div class="quiz-explain"></div>
+    </div>
+    {% endfor %}
+  </div>
+
+</div>
+{% endblock %}

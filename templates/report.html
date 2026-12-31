@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Report a Scam — Scam Detector{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+  <div class="card mb-3">
+    <div class="card-title">REPORT A SCAM — OFFICIAL PORTALS ONLY</div>
+    <p class="text-dim" style="font-size:.85rem; line-height:1.6;">
+      All links below open <strong>official government or regulatory websites</strong> in a new tab.
+      If you are unsure, call the Cyber Crime helpline first:
+      <strong style="color:var(--green); font-size:1.1rem;">1930</strong>
+    </p>
+  </div>
+
+  {# ── Reporting site cards ── #}
+  <div class="report-grid mb-3">
+    {% for site in sites %}
+    <div class="report-card">
+      <h3>{{ site.name }}</h3>
+      <p>{{ site.desc }}</p>
+      {% if site.helpline is defined %}
+        <div class="helpline">📞 {{ site.helpline }}</div>
+      {% endif %}
+      <a href="{{ site.url }}" target="_blank" rel="noopener noreferrer"
+         class="btn btn-sm mt-1">Visit →</a>
+    </div>
+    {% endfor %}
+  </div>
+
+  {# ── Lost money checklist ── #}
+  <div class="card mb-3">
+    <div class="card-title">⚠ WHAT TO DO IF YOU LOST MONEY</div>
+    <ol style="padding-left:1.4rem; color:var(--text); font-size:.88rem; line-height:2;">
+      {% for step in steps %}
+        <li>{{ step }}</li>
+      {% endfor %}
+    </ol>
+  </div>
+
+  {# ── Disclaimer ── #}
+  <div class="info-box mb-3" style="font-size:.8rem; color:var(--text-dim); line-height:1.6;">
+    <strong>Disclaimer:</strong> This page only links to real, publicly listed government and regulatory
+    portals. This tool does not collect, transmit, or forward any information you submit here.
+    For immediate assistance, always call <strong>1930</strong>.
+  </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% block title %}Analyze Message — Scam Detector{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+  <div class="card mb-3">
+    <div class="card-title">PASTE MESSAGE FOR ANALYSIS</div>
+
+    <form method="POST" action="{{ url_for('web.analyzer_page') }}" id="analyzeForm">
+      <input type="hidden" name="csrf_token" value="{{ csrf }}"/>
+
+      <div class="form-group">
+        <label for="messageInput">MESSAGE TEXT</label>
+        <textarea id="messageInput" name="message" rows="8"
+                  placeholder="Paste an SMS, email, or chat message here…&#10;Example: 'Dear Customer, your SBI account has been blocked. Update KYC immediately: http://sbi-kyc.tk'"
+                  required maxlength="10000">{{ form.get('message','') }}</textarea>
+        <div class="form-hint">Max 10,000 characters. Ctrl+Enter to submit.</div>
+      </div>
+
+      <div class="form-group">
+        <label for="msg_type">MESSAGE TYPE</label>
+        <select id="msg_type" name="msg_type">
+          <option value="SMS"   {% if form.get('msg_type','SMS') == 'SMS' %}selected{% endif %}>SMS</option>
+          <option value="Email" {% if form.get('msg_type','SMS') == 'Email' %}selected{% endif %}>Email</option>
+          <option value="Chat"  {% if form.get('msg_type','SMS') == 'Chat' %}selected{% endif %}>Chat / WhatsApp</option>
+          <option value="Other" {% if form.get('msg_type','SMS') == 'Other' %}selected{% endif %}>Other</option>
+        </select>
+      </div>
+
+      <button type="submit" class="btn btn-primary" id="analyzeBtn">▶ ANALYZE</button>
+    </form>
+  </div>
+
+  {# ── Sample messages ── #}
+  <div class="card">
+    <div class="card-title">TRY A SAMPLE MESSAGE</div>
+    <div class="flex wrap flex-gap mt-1">
+      {% for s in samples %}
+      <button class="btn btn-sm"
+              onclick="loadSample({{ s.text | tojson }})">{{ s.label }}</button>
+      {% endfor %}
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  // Ctrl+Enter submits
+  document.getElementById("messageInput").addEventListener("keydown", function(e){
+    if (e.key === "Enter" && e.ctrlKey) {
+      e.preventDefault();
+      document.getElementById("analyzeForm").submit();
+    }
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Result #{{ row.id }} — Scam Detector{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+  {# ── Score hero ── #}
+  <div class="card mb-3">
+    <div class="section-label">RISK REPORT — #{{ row.id }}</div>
+
+    <div class="score-hero mt-2">
+      <span class="score-num
+        {% if row.level == 'CRITICAL' %}text-red
+        {% elif row.level == 'HIGH' %}text-orange
+        {% elif row.level == 'MEDIUM' %}text-yellow
+        {% else %}text-green{% endif %}">{{ row.score }}</span>
+      <span class="score-denom">/100</span>
+      <span class="badge badge-{{ row.level }}">{{ row.level }}</span>
+      <span style="font-size:.78rem; color:var(--text-dim);">{{ row.msg_type }}</span>
+    </div>
+
+    <div class="bar-track">
+      <div class="bar-fill bar-{{ row.level }}" style="width:{{ row.score }}%;"></div>
+    </div>
+
+    <p style="font-size:.75rem; color:var(--text-dim);">
+      Analyzed: {{ row.created_at[:16]|replace('T',' ') }} UTC
+      &nbsp;|&nbsp; User: {{ row.username }}
+    </p>
+  </div>
+
+  {# ── Reasons ── #}
+  <div class="card mb-3">
+    <div class="card-title">SIGNALS DETECTED ({{ row.reasons|length }})</div>
+    {% if row.reasons %}
+      <ul class="reasons-list mt-1">
+        {% for r in row.reasons %}
+          <li>{{ r }}</li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="text-dim mt-1" style="font-size:.85rem;">No specific scam signals detected.</p>
+    {% endif %}
+  </div>
+
+  {# ── Advice ── #}
+  <div class="card mb-3">
+    <div class="card-title">ADVICE</div>
+    <div class="advice-box mt-1">{{ advice }}</div>
+    {% if row.level in ('HIGH','CRITICAL') %}
+    <div class="mt-2">
+      <a href="{{ url_for('web.report') }}" class="btn btn-danger btn-sm">🚨 Report this scam</a>
+    </div>
+    {% endif %}
+  </div>
+
+  {# ── Original message with highlights ── #}
+  <div class="card mb-3">
+    <div class="card-title">ORIGINAL MESSAGE</div>
+    <div class="info-box mt-1" style="font-size:.85rem; line-height:1.7; white-space:pre-wrap; word-break:break-word;">{{ message_safe|safe }}</div>
+  </div>
+
+  {# ── Actions ── #}
+  <div class="flex flex-gap wrap mb-3">
+    <a href="{{ url_for('web.analyzer_page') }}" class="btn">◀ Analyze Another</a>
+    <a href="{{ url_for('web.history') }}" class="btn">History</a>
+    <a href="{{ url_for('web.feedback') }}?analysis_id={{ row.id }}" class="btn btn-sm">Give Feedback</a>
+  </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}URL Checker — Scam Detector{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+  <div class="card mb-3">
+    <div class="card-title">URL / LINK CHECKER</div>
+    <p class="text-dim mb-2" style="font-size:.85rem;">
+      Paste a URL and find out whether it shows signs of being malicious or deceptive.
+    </p>
+
+    <form method="POST" action="{{ url_for('web.link_checker') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf }}"/>
+      <div class="form-group">
+        <label for="urlInput">URL TO CHECK</label>
+        <input type="text" id="urlInput" name="url"
+               value="{{ url_input | e }}"
+               placeholder="https://example.com or paste any link"
+               required autofocus/>
+      </div>
+      <button type="submit" class="btn btn-primary">▶ CHECK URL</button>
+    </form>
+  </div>
+
+  {% if result %}
+  <div class="card mb-3">
+    <div class="card-title">RESULT</div>
+
+    <div class="score-hero mt-2">
+      <span class="score-num
+        {% if result.level == 'CRITICAL' %}text-red
+        {% elif result.level == 'HIGH' %}text-orange
+        {% elif result.level == 'MEDIUM' %}text-yellow
+        {% else %}text-green{% endif %}">{{ result.score }}</span>
+      <span class="score-denom">/100</span>
+      <span class="badge badge-{{ result.level }}">{{ result.level }}</span>
+    </div>
+
+    <div class="bar-track">
+      <div class="bar-fill bar-{{ result.level }}" style="width:{{ result.score }}%;"></div>
+    </div>
+
+    <div class="info-box mb-2" style="font-size:.85rem; word-break:break-all;">
+      <strong>URL:</strong> {{ result.url | e }}
+    </div>
+
+    {% if result.reasons %}
+      <div class="section-label">FLAGS</div>
+      <ul class="reasons-list mt-1">
+        {% for r in result.reasons %}
+          <li>{{ r }}</li>
+        {% endfor %}
+      </ul>
+    {% else %}
+      <p class="text-green mt-1" style="font-size:.85rem;">✓ No suspicious signals detected in this URL.</p>
+    {% endif %}
+
+    <div class="advice-box mt-2">{{ result.advice }}</div>
+  </div>
+  {% endif %}
+
+  {# ── What we check ── #}
+  <div class="card">
+    <div class="card-title">WHAT WE CHECK</div>
+    <ul class="reasons-list mt-1">
+      <li><strong>URL shorteners</strong> — bit.ly, tinyurl, goo.gl, t.co, etc. (+20)</li>
+      <li><strong>Raw IP address</strong> — numeric host instead of a domain name (+25)</li>
+      <li><strong>Insecure HTTP</strong> — no encryption (+10)</li>
+      <li><strong>Suspicious TLDs</strong> — .xyz .tk .ml .ga .cf .gq .zip .click .loan (+15)</li>
+      <li><strong>Many hyphens</strong> — 2+ hyphens in the hostname (+10)</li>
+      <li><strong>Many subdomains</strong> — 4+ dots in the hostname (+10)</li>
+    </ul>
+  </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block title %}Scam Detector — Home{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <h1>[ SCAM DETECTOR ]</h1>
+  <p class="subtitle">
+    Paste any SMS, email, or chat message and get an instant risk score powered
+    by rule-based analysis and URL inspection. Free, local, and private.
+  </p>
+
+  <div>
+    {% if is_logged_in() %}
+      <a href="{{ url_for('web.analyzer_page') }}" class="btn btn-primary">▶ Check a Message</a>
+      <a href="{{ url_for('web.dashboard') }}" class="btn mt-1">Dashboard</a>
+    {% else %}
+      <a href="{{ url_for('web.register') }}" class="btn btn-primary">Get Started</a>
+      <a href="{{ url_for('web.login') }}" class="btn mt-1">Login</a>
+    {% endif %}
+  </div>
+
+  <div class="steps-grid mt-4">
+    <div class="step-card">
+      <div class="step-num">01</div>
+      <h3>Paste the Message</h3>
+      <p>Copy any suspicious SMS, email, or chat text and paste it into the analyzer.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">02</div>
+      <h3>Get a Risk Score</h3>
+      <p>Our engine checks for 8+ scam patterns, suspicious URLs, and style tricks.</p>
+    </div>
+    <div class="step-card">
+      <div class="step-num">03</div>
+      <h3>Stay Safe</h3>
+      <p>Read the reason list, follow the advice, and report to the authorities if needed.</p>
+    </div>
+  </div>
+</section>
+
+{# ── Feature highlights ── #}
+<section class="container mt-4 mb-3">
+  <div class="stats-grid">
+    <div class="stat-box">
+      <div class="stat-label">SCAM PATTERNS</div>
+      <div class="stat-value">8+</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">URL SIGNALS</div>
+      <div class="stat-value">6</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">RISK LEVELS</div>
+      <div class="stat-value">4</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-label">DATA SHARED</div>
+      <div class="stat-value">0</div>
+    </div>
+  </div>
+
+  <div class="card mt-3">
+    <div class="card-title">Why use this tool?</div>
+    <ul class="reasons-list mt-1">
+      <li>Instant analysis — no account needed to browse Awareness or Report pages.</li>
+      <li>Runs entirely on your machine — your messages never leave your device.</li>
+      <li>Covers KYC scams, OTP fraud, lottery bait, courier scams, and more.</li>
+      <li>Links directly to official Indian government reporting portals.</li>
+    </ul>
+  </div>
+</section>
+{% endblock %}

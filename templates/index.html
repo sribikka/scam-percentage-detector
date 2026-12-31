@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scam Detector</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      background-color: #0a1a0a;
+      color: #00ff41;
+      font-family: "Courier New", Courier, monospace;
+      min-height: 100vh;
+      padding-bottom: 3rem;
+    }
+
+    /* ── Header ── */
+    header {
+      background-color: #0d1f0d;
+      border-bottom: 1px solid #00882a;
+      padding: 0.8rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .header-title {
+      font-size: 1.1rem;
+      font-weight: bold;
+      letter-spacing: 0.15em;
+      color: #00ff41;
+    }
+
+    .header-user {
+      font-size: 0.8rem;
+      color: #00cc33;
+    }
+
+    .header-user a {
+      color: #ff6666;
+      text-decoration: none;
+      margin-left: 1rem;
+    }
+
+    .header-user a:hover {
+      text-decoration: underline;
+    }
+
+    /* ── Layout ── */
+    .container {
+      max-width: 900px;
+      margin: 2rem auto;
+      padding: 0 1rem;
+    }
+
+    .section-label {
+      font-size: 0.75rem;
+      letter-spacing: 0.25em;
+      color: #00882a;
+      margin-bottom: 0.5rem;
+    }
+
+    /* ── Input panel ── */
+    .input-panel {
+      background-color: #0d1f0d;
+      border: 1px solid #00882a;
+      border-radius: 4px;
+      padding: 1.2rem;
+      margin-bottom: 1.5rem;
+    }
+
+    textarea {
+      width: 100%;
+      background-color: #071007;
+      border: 1px solid #00882a;
+      border-radius: 3px;
+      color: #00ff41;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 0.9rem;
+      padding: 0.7rem;
+      resize: vertical;
+      min-height: 130px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    textarea:focus {
+      border-color: #00ff41;
+      box-shadow: 0 0 6px rgba(0, 255, 65, 0.2);
+    }
+
+    textarea::placeholder {
+      color: #2a5a2a;
+    }
+
+    .btn-analyze {
+      margin-top: 0.8rem;
+      background-color: #005a15;
+      border: 1px solid #00ff41;
+      border-radius: 3px;
+      color: #00ff41;
+      cursor: pointer;
+      font-family: "Courier New", Courier, monospace;
+      font-size: 0.95rem;
+      font-weight: bold;
+      letter-spacing: 0.2em;
+      padding: 0.55rem 1.8rem;
+      transition: background-color 0.2s, box-shadow 0.2s;
+    }
+
+    .btn-analyze:hover {
+      background-color: #007a1e;
+      box-shadow: 0 0 10px rgba(0, 255, 65, 0.3);
+    }
+
+    .btn-analyze:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .hint {
+      font-size: 0.72rem;
+      color: #2a7a2a;
+      margin-top: 0.4rem;
+    }
+
+    /* ── Stats panel ── */
+    .stats-panel {
+      background-color: #0d1f0d;
+      border: 1px solid #00882a;
+      border-radius: 4px;
+      padding: 1rem 1.2rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
+      gap: 0.8rem;
+      margin-top: 0.6rem;
+    }
+
+    .stat-box {
+      background-color: #071007;
+      border: 1px solid #00552a;
+      border-radius: 3px;
+      padding: 0.6rem 0.8rem;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      color: #00882a;
+    }
+
+    .stat-value {
+      font-size: 1.3rem;
+      font-weight: bold;
+      color: #00ff41;
+      margin-top: 0.2rem;
+    }
+
+    /* ── Result panel ── */
+    .result-panel {
+      background-color: #0d1f0d;
+      border: 1px solid #00882a;
+      border-radius: 4px;
+      padding: 1.2rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .score-row {
+      display: flex;
+      align-items: baseline;
+      gap: 1rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .score-number {
+      font-size: 3rem;
+      font-weight: bold;
+      line-height: 1;
+    }
+
+    .score-denom {
+      font-size: 1.1rem;
+      color: #00882a;
+    }
+
+    .level-badge {
+      font-size: 1rem;
+      font-weight: bold;
+      letter-spacing: 0.15em;
+      padding: 0.2rem 0.7rem;
+      border-radius: 3px;
+      border: 1px solid currentColor;
+    }
+
+    .level-LOW    { color: #00ff41; border-color: #00ff41; background: rgba(0,255,65,0.08); }
+    .level-MEDIUM { color: #ffdd00; border-color: #ffdd00; background: rgba(255,221,0,0.08); }
+    .level-HIGH   { color: #ff8800; border-color: #ff8800; background: rgba(255,136,0,0.08); }
+    .level-CRITICAL { color: #ff3333; border-color: #ff3333; background: rgba(255,51,51,0.08); }
+
+    /* Progress bar */
+    .bar-track {
+      width: 100%;
+      height: 10px;
+      background-color: #071007;
+      border: 1px solid #00552a;
+      border-radius: 5px;
+      overflow: hidden;
+      margin-bottom: 1rem;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 5px;
+      transition: width 0.4s ease;
+    }
+
+    .bar-LOW    { background-color: #00ff41; }
+    .bar-MEDIUM { background-color: #ffdd00; }
+    .bar-HIGH   { background-color: #ff8800; }
+    .bar-CRITICAL { background-color: #ff3333; }
+
+    /* Reasons */
+    .reasons-label {
+      font-size: 0.72rem;
+      letter-spacing: 0.15em;
+      color: #00882a;
+      margin-bottom: 0.4rem;
+    }
+
+    .reasons-list {
+      list-style: none;
+      margin-bottom: 1rem;
+    }
+
+    .reasons-list li {
+      font-size: 0.85rem;
+      color: #ccffcc;
+      padding: 0.2rem 0;
+    }
+
+    .reasons-list li::before {
+      content: "• ";
+      color: #00ff41;
+    }
+
+    .advice-box {
+      background-color: #071007;
+      border-left: 3px solid #00cc33;
+      padding: 0.6rem 0.8rem;
+      font-size: 0.88rem;
+      color: #aaffaa;
+    }
+
+    /* ── History table ── */
+    .history-panel {
+      background-color: #0d1f0d;
+      border: 1px solid #00882a;
+      border-radius: 4px;
+      padding: 1rem 1.2rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 0.6rem;
+      font-size: 0.8rem;
+    }
+
+    thead th {
+      text-align: left;
+      color: #00882a;
+      font-size: 0.7rem;
+      letter-spacing: 0.15em;
+      padding: 0.4rem 0.5rem;
+      border-bottom: 1px solid #00552a;
+    }
+
+    tbody tr:nth-child(even) {
+      background-color: #071407;
+    }
+
+    tbody td {
+      padding: 0.4rem 0.5rem;
+      color: #ccffcc;
+      vertical-align: top;
+      word-break: break-word;
+    }
+
+    .td-level { font-weight: bold; }
+
+    .level-cell-LOW    { color: #00ff41; }
+    .level-cell-MEDIUM { color: #ffdd00; }
+    .level-cell-HIGH   { color: #ff8800; }
+    .level-cell-CRITICAL { color: #ff3333; }
+
+    .no-data {
+      font-size: 0.8rem;
+      color: #2a7a2a;
+      margin-top: 0.6rem;
+    }
+
+    /* ── Error message ── */
+    .error-msg {
+      font-size: 0.85rem;
+      color: #ff4444;
+      margin-top: 0.6rem;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <span class="header-title">[ SCAM DETECTOR ]</span>
+  <span class="header-user">
+    logged in as <strong>{{ user }}</strong>
+    <a href="{{ url_for('web.logout') }}">[ logout ]</a>
+  </span>
+</header>
+
+<div class="container">
+
+  <!-- ── Input Panel ── -->
+  <div class="input-panel">
+    <div class="section-label">PASTE MESSAGE FOR ANALYSIS</div>
+    <textarea
+      id="messageInput"
+      placeholder="Paste an SMS, email, or chat message here…&#10;Example: 'Dear Customer, your account has been blocked. Click here to verify: http://sbi-kyc.tk/verify'"
+    ></textarea>
+    <div>
+      <button class="btn-analyze" id="analyzeBtn">ANALYZE</button>
+    </div>
+    <div class="hint">Tip: Ctrl+Enter also triggers analysis.</div>
+    <div class="error-msg" id="errorMsg" style="display:none;"></div>
+  </div>
+
+  <!-- ── Stats Panel ── -->
+  <div class="stats-panel">
+    <div class="section-label">STATISTICS</div>
+    <div class="stats-grid" id="statsPanel">
+      <div class="stat-box"><div class="stat-label">TOTAL</div><div class="stat-value" id="statTotal">—</div></div>
+      <div class="stat-box"><div class="stat-label">FLAGGED</div><div class="stat-value" id="statFlagged">—</div></div>
+      <div class="stat-box"><div class="stat-label">AVG SCORE</div><div class="stat-value" id="statAvg">—</div></div>
+      <div class="stat-box"><div class="stat-label">LOW</div><div class="stat-value" id="statLow">—</div></div>
+      <div class="stat-box"><div class="stat-label">MEDIUM</div><div class="stat-value" id="statMedium">—</div></div>
+      <div class="stat-box"><div class="stat-label">HIGH</div><div class="stat-value" id="statHigh">—</div></div>
+      <div class="stat-box"><div class="stat-label">CRITICAL</div><div class="stat-value" id="statCritical">—</div></div>
+    </div>
+  </div>
+
+  <!-- ── Result Panel ── -->
+  <div class="result-panel" id="resultPanel" style="display:none;">
+    <div class="section-label">ANALYSIS RESULT</div>
+
+    <div class="score-row">
+      <span class="score-number" id="resScore">0</span>
+      <span class="score-denom">/100</span>
+      <span class="level-badge" id="resBadge">LOW</span>
+    </div>
+
+    <div class="bar-track">
+      <div class="bar-fill" id="resBar" style="width:0%;"></div>
+    </div>
+
+    <div class="reasons-label">SIGNALS DETECTED</div>
+    <ul class="reasons-list" id="resList"></ul>
+
+    <div class="advice-box" id="resAdvice"></div>
+  </div>
+
+  <!-- ── History Table ── -->
+  <div class="history-panel">
+    <div class="section-label">RECENT ANALYSES</div>
+    <div id="historyContainer">
+      <p class="no-data">Loading…</p>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // ── Helpers ────────────────────────────────────────────────
+
+  function escapeText(str) {
+    // Returns a text node value — used only via textContent, so this is just a safety alias.
+    return String(str == null ? "" : str);
+  }
+
+  function levelClass(level) {
+    const map = { LOW: "level-LOW", MEDIUM: "level-MEDIUM", HIGH: "level-HIGH", CRITICAL: "level-CRITICAL" };
+    return map[level] || "level-LOW";
+  }
+
+  function barClass(level) {
+    const map = { LOW: "bar-LOW", MEDIUM: "bar-MEDIUM", HIGH: "bar-HIGH", CRITICAL: "bar-CRITICAL" };
+    return map[level] || "bar-LOW";
+  }
+
+  // ── Stats ───────────────────────────────────────────────────
+
+  async function loadStats() {
+    try {
+      const res = await fetch("/api/stats");
+      if (!res.ok) return;
+      const data = await res.json();
+      document.getElementById("statTotal").textContent   = escapeText(data.total);
+      document.getElementById("statFlagged").textContent = escapeText(data.flagged);
+      document.getElementById("statAvg").textContent     = escapeText(data.average_score);
+      document.getElementById("statLow").textContent     = escapeText(data.by_level.LOW);
+      document.getElementById("statMedium").textContent  = escapeText(data.by_level.MEDIUM);
+      document.getElementById("statHigh").textContent    = escapeText(data.by_level.HIGH);
+      document.getElementById("statCritical").textContent = escapeText(data.by_level.CRITICAL);
+    } catch (e) {
+      // silently ignore network errors on stats
+    }
+  }
+
+  // ── History ─────────────────────────────────────────────────
+
+  async function loadHistory() {
+    const container = document.getElementById("historyContainer");
+    try {
+      const res = await fetch("/api/history");
+      if (!res.ok) { container.textContent = "Failed to load history."; return; }
+      const data = await res.json();
+      const items = data.items || [];
+
+      if (items.length === 0) {
+        container.textContent = "";
+        const p = document.createElement("p");
+        p.className = "no-data";
+        p.textContent = "No analyses yet.";
+        container.appendChild(p);
+        return;
+      }
+
+      const tbl = document.createElement("table");
+
+      // thead
+      const thead = tbl.createTHead();
+      const hr = thead.insertRow();
+      ["TIME (UTC)", "USER", "PREVIEW", "SCORE", "LEVEL"].forEach(h => {
+        const th = document.createElement("th");
+        th.textContent = h;
+        hr.appendChild(th);
+      });
+
+      // tbody
+      const tbody = tbl.createTBody();
+      items.forEach(item => {
+        const tr = tbody.insertRow();
+
+        const tdTime = tr.insertCell();
+        tdTime.textContent = escapeText(item.created_at);
+
+        const tdUser = tr.insertCell();
+        tdUser.textContent = escapeText(item.username);
+
+        const tdPreview = tr.insertCell();
+        tdPreview.textContent = escapeText(item.preview);
+        tdPreview.style.maxWidth = "320px";
+
+        const tdScore = tr.insertCell();
+        tdScore.textContent = escapeText(item.score);
+
+        const tdLevel = tr.insertCell();
+        tdLevel.textContent = escapeText(item.level);
+        tdLevel.className = "td-level " + levelClass(item.level).replace("level-", "level-cell-");
+      });
+
+      container.textContent = "";
+      container.appendChild(tbl);
+    } catch (e) {
+      container.textContent = "Error loading history.";
+    }
+  }
+
+  // ── Analyze ─────────────────────────────────────────────────
+
+  async function runAnalysis() {
+    const btn = document.getElementById("analyzeBtn");
+    const errorMsg = document.getElementById("errorMsg");
+    const message = document.getElementById("messageInput").value;
+
+    errorMsg.style.display = "none";
+    errorMsg.textContent = "";
+
+    if (!message.trim()) {
+      errorMsg.textContent = "Please paste a message before analyzing.";
+      errorMsg.style.display = "block";
+      return;
+    }
+
+    btn.disabled = true;
+    btn.textContent = "ANALYZING…";
+
+    try {
+      const res = await fetch("/api/analyze", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: message }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        errorMsg.textContent = escapeText(data.error || "Analysis failed.");
+        errorMsg.style.display = "block";
+        return;
+      }
+
+      // Populate result panel — all via textContent, never innerHTML
+      const panel   = document.getElementById("resultPanel");
+      const scoreEl = document.getElementById("resScore");
+      const badge   = document.getElementById("resBadge");
+      const bar     = document.getElementById("resBar");
+      const list    = document.getElementById("resList");
+      const advice  = document.getElementById("resAdvice");
+
+      scoreEl.textContent = escapeText(data.score);
+      badge.textContent   = escapeText(data.level);
+      badge.className     = "level-badge " + levelClass(data.level);
+
+      bar.style.width = escapeText(data.score) + "%";
+      bar.className   = "bar-fill " + barClass(data.level);
+
+      // Rebuild reasons list safely
+      list.textContent = ""; // clears children
+      if (data.reasons && data.reasons.length > 0) {
+        data.reasons.forEach(r => {
+          const li = document.createElement("li");
+          li.textContent = escapeText(r);
+          list.appendChild(li);
+        });
+      } else {
+        const li = document.createElement("li");
+        li.textContent = "No specific signals detected.";
+        list.appendChild(li);
+      }
+
+      advice.textContent = escapeText(data.advice);
+
+      panel.style.display = "block";
+
+      // Refresh stats and history
+      await loadStats();
+      await loadHistory();
+
+    } catch (e) {
+      errorMsg.textContent = "Network error. Please try again.";
+      errorMsg.style.display = "block";
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "ANALYZE";
+    }
+  }
+
+  // ── Event listeners ─────────────────────────────────────────
+
+  document.getElementById("analyzeBtn").addEventListener("click", runAnalysis);
+
+  document.getElementById("messageInput").addEventListener("keydown", function(e) {
+    if (e.key === "Enter" && e.ctrlKey) {
+      e.preventDefault();
+      runAnalysis();
+    }
+  });
+
+  // ── Init ─────────────────────────────────────────────────────
+
+  loadStats();
+  loadHistory();
+</script>
+</body>
+</html>

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}Scam Detector{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"/>
+  {% block head %}{% endblock %}
+</head>
+<body>
+
+{# ── Navbar ── #}
+<nav class="navbar">
+  <div class="nav-inner">
+    <a class="nav-brand" href="{{ url_for('web.home') }}">[&nbsp;SCAM&nbsp;DETECTOR&nbsp;]</a>
+
+    <ul class="nav-links">
+      <li><a href="{{ url_for('web.home') }}"
+             class="{{ 'active' if request.endpoint == 'web.home' }}">Home</a></li>
+
+      {% if is_logged_in() %}
+      <li><a href="{{ url_for('web.dashboard') }}"
+             class="{{ 'active' if request.endpoint == 'web.dashboard' }}">Dashboard</a></li>
+      <li><a href="{{ url_for('web.analyzer_page') }}"
+             class="{{ 'active' if request.endpoint in ('web.analyzer_page','web.result') }}">Analyze</a></li>
+      <li><a href="{{ url_for('web.link_checker') }}"
+             class="{{ 'active' if request.endpoint == 'web.link_checker' }}">URL&nbsp;Check</a></li>
+      <li><a href="{{ url_for('web.history') }}"
+             class="{{ 'active' if request.endpoint == 'web.history' }}">History</a></li>
+      {% endif %}
+
+      <li><a href="{{ url_for('web.awareness') }}"
+             class="{{ 'active' if request.endpoint == 'web.awareness' }}">Awareness</a></li>
+      <li><a href="{{ url_for('web.report') }}"
+             class="{{ 'active' if request.endpoint == 'web.report' }}">Report&nbsp;Scam</a></li>
+      <li><a href="{{ url_for('web.feedback') }}"
+             class="{{ 'active' if request.endpoint == 'web.feedback' }}">Feedback</a></li>
+
+      {% if is_admin() %}
+      <li><a href="{{ url_for('web.admin_panel') }}"
+             class="{{ 'active' if request.endpoint == 'web.admin_panel' }}">Admin</a></li>
+      {% endif %}
+    </ul>
+
+    <div class="nav-user">
+      {% if is_logged_in() %}
+        <span>{{ current_user() }}</span>
+        <span class="badge-role {{ 'admin' if is_admin() }}">{{ 'ADMIN' if is_admin() else 'USER' }}</span>
+        <a href="{{ url_for('web.logout') }}" class="btn btn-sm">Logout</a>
+      {% else %}
+        <a href="{{ url_for('web.login') }}" class="btn btn-sm">Login</a>
+        <a href="{{ url_for('web.register') }}" class="btn btn-sm btn-primary">Register</a>
+      {% endif %}
+    </div>
+  </div>
+</nav>
+
+{# ── Flash messages ── #}
+{% with messages = get_flashed_messages(with_categories=True) %}
+  {% if messages %}
+    <div class="flash-wrap">
+      {% for category, msg in messages %}
+        <div class="flash {{ category }}">
+          <span>{% if category == 'error' %}⚠{% elif category == 'success' %}✓{% else %}ℹ{% endif %}</span>
+          <span>{{ msg }}</span>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+{# ── Main content ── #}
+<main>
+  {% block content %}{% endblock %}
+</main>
+
+{# ── Footer ── #}
+<footer>
+  <span>[ SCAM DETECTOR ] &mdash; Educational tool. Not a legal service.</span>
+  &nbsp;|&nbsp;
+  <a href="{{ url_for('web.report') }}">Report a Scam</a>
+  &nbsp;|&nbsp;
+  <a href="{{ url_for('web.feedback') }}">Feedback</a>
+  &nbsp;|&nbsp;
+  Helpline: <strong>1930</strong>
+</footer>
+
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>
