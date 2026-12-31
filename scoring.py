@@ -18,3 +18,7 @@ def risk_level(s):
     if s >= 25:
         return "MEDIUM"
     return "LOW"
+bggz
+ sfg 
+
+
